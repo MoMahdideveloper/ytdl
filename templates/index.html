@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>YouTube Converter & Downloader</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="card">
+        <h1>YouTube Converter &amp; Downloader</h1>
+        <p class="tagline">Paste a YouTube link and choose what you would like to download.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <ul class="messages">
+          {% for category, message in messages %}
+          <li class="message message-{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        {% endwith %}
+
+        <form method="post" class="download-form">
+          <label for="url">YouTube URL</label>
+          <input id="url" name="url" type="url" placeholder="https://www.youtube.com/watch?v=..." required />
+
+          <label for="download_type">Download as</label>
+          <select id="download_type" name="download_type">
+            <option value="video" selected>Video (MP4)</option>
+            <option value="audio">Audio Only</option>
+          </select>
+
+          <button type="submit">Download</button>
+        </form>
+
+        <footer>
+          <p>
+            Downloads are processed on demand using
+            <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a>.
+          </p>
+        </footer>
+      </section>
+    </main>
+  </body>
+</html>
