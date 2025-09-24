@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>YouTube Converter & Downloader</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <main class="container">
+      <header>
+        <h1>YouTube Converter & Downloader</h1>
+        <p>Paste a YouTube URL to list available download formats using <code>yt-dlp</code>.</p>
+      </header>
+
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <ul class="flash-messages">
+            {% for message in messages %}
+              <li>{{ message }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% endwith %}
+
+      <section class="card">
+        <form action="{{ url_for('analyze') }}" method="post" class="url-form">
+          <label for="url">YouTube URL</label>
+          <div class="input-group">
+            <input type="url" id="url" name="url" placeholder="https://www.youtube.com/watch?v=..." value="{{ original_url or '' }}" required>
+            <button type="submit">Fetch formats</button>
+          </div>
+        </form>
+      </section>
+
+      {% if video %}
+        <section class="card video-info">
+          <div class="thumbnail">
+            {% if video.thumbnail %}
+              <img src="{{ video.thumbnail }}" alt="{{ video.title }} thumbnail">
+            {% endif %}
+          </div>
+          <div class="details">
+            <h2>{{ video.title }}</h2>
+            {% if video.uploader %}<p><strong>Channel:</strong> {{ video.uploader }}</p>{% endif %}
+            {% if video.duration %}<p><strong>Duration:</strong> {{ video.duration }}</p>{% endif %}
+            <p><a href="{{ video.webpage_url }}" target="_blank" rel="noopener">Open on YouTube</a></p>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3>Available formats</h3>
+          <form action="{{ url_for('download') }}" method="post" class="download-form">
+            <input type="hidden" name="url" value="{{ original_url }}">
+            <label for="format_id">Select a format to download</label>
+            <select id="format_id" name="format_id" required>
+              {% for format_id, description in video.formats %}
+                <option value="{{ format_id }}">{{ description }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit">Download</button>
+          </form>
+        </section>
+      {% endif %}
+
+      <footer>
+        <p>Downloads are processed on the server then provided for you to save locally. Clean up happens automatically after each request.</p>
+      </footer>
+    </main>
+  </body>
+</html>
